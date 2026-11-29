@@ -31,12 +31,20 @@ describe("getRawControllerAddresses", () => {
       value: [GOOD, "", undefined, null, "0x123", "not-an-address"],
     });
     const result = await getRawControllerAddresses(PROFILE);
-    expect(result).toEqual({ status: "found", controllers: [GOOD] });
+    expect(result).toEqual({
+      status: "found",
+      controllers: [GOOD],
+      blankEntries: 5,
+    });
   });
 
   it("returns an empty list when the value isn't an array", async () => {
     getData.mockResolvedValue({ value: null });
     const result = await getRawControllerAddresses(PROFILE);
-    expect(result).toEqual({ status: "found", controllers: [] });
+    expect(result).toEqual({
+      status: "found",
+      controllers: [],
+      blankEntries: 0,
+    });
   });
 });

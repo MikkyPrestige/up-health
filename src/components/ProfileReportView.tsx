@@ -117,6 +117,21 @@ export function ProfileReportView({
         <h2 className="font-mono text-sm sm:text-xs uppercase tracking-[0.2em] text-paper-dim">
           Controllers ({report.controllers.length})
         </h2>
+        {report.blankEntryCount > 0 && (
+          // Public and deliberately not a finding: blank slots carry no
+          // access and don't count toward "needs your attention". It's a
+          // heads-up because tools that read the list naively can fail on it
+          // (this one did, until it learned to skip them).
+          <p className="mt-3 text-base sm:text-sm text-paper-dim">
+            This profile&apos;s controller list also has{" "}
+            {report.blankEntryCount} blank{" "}
+            {report.blankEntryCount === 1 ? "entry" : "entries"}. They
+            don&apos;t give anyone access and don&apos;t affect your funds,
+            but some tools have trouble reading a list with blanks in it. If
+            an app or an import fails on this profile, this is one thing to
+            look at.
+          </p>
+        )}
         {report.controllers.length === 0 ? (
           <p className="mt-3 text-base sm:text-sm text-paper-dim">
             {report.isVerifiedOwner

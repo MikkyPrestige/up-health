@@ -7,7 +7,10 @@ export type ProfileLookupResult =
   | { status: "invalid_format" }
   | { status: "not_found"; reason: "no_code" | "unrecognized_contract" }
   | { status: "network_error"; message: string }
-  | { status: "found"; controllers: `0x${string}`[] };
+  // blankEntries counts slots in the list that held no usable address. They
+  // carry no access, but they are worth surfacing because they trip up tools
+  // that read the list naively.
+  | { status: "found"; controllers: `0x${string}`[]; blankEntries: number };
 
 // Looks up the raw AddressPermissions[] controller list for a given address.
 // Three distinct "nothing to show" outcomes are kept separate on purpose
@@ -46,13 +49,18 @@ export async function getRawControllerAddresses(
     // erc725.js can hand back blank or malformed slots in the array (for
     // example after a controller was removed). Passing one onward makes the
     // permission read throw, so only real addresses are kept.
-    const controllers = Array.isArray(result.value)
-      ? (result.value as unknown[]).filter(
-          (entry): entry is `0x${string}` =>
-            typeof entry === "string" && isAddress(entry)
-        )
+    const entries = Array.isArray(result.value)
+      ? (result.value as unknown[])
       : [];
-    return { status: "found", controllers };
+    const controllers = entries.filter(
+      (entry): entry is `0x${string}` =>
+        typeof entry === "string" && isAddress(entry)
+    );
+    return {
+      status: "found",
+      controllers,
+      blankEntries: entries.length - controllers.length,
+    };
   } catch {
     // Has contract code, but isn't a readable ERC725Y/LSP6 profile —
     // treated as "no Universal Profile or Vault found here," not a failure.

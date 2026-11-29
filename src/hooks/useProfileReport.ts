@@ -50,6 +50,7 @@ export interface ProfileReport {
   kind: AddressKind;
   metadata: ProfileDisplayMetadata;
   controllers: ControllerReportRow[];
+  blankEntryCount: number; // public: unusable slots in the controller list
   delegateAddress: string | null; // public: whether one is configured (Proposal 4.2)
   isVerifiedOwner: boolean;
   summary: string;
@@ -219,6 +220,7 @@ export function useProfileReport(
             kind,
             metadata,
             controllers,
+            blankEntryCount: lookup.blankEntries,
             delegateAddress,
             isVerifiedOwner: verifiedOwner,
             summary: generateSummary(

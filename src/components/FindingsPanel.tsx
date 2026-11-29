@@ -2,6 +2,10 @@ import { StatusDot } from "./StatusDot";
 import { truncateAddress } from "@/lib/format/address";
 import type { RiskFlagResult } from "@/lib/risk/riskFlags";
 
+// LUKSO's own checker, linked as a second opinion rather than a competitor:
+// the chain is the authority, and a clean result here should be easy to cross-check.
+const INCIDENT_CHECK_URL = "https://incident-check.lukso.tools/";
+
 interface FindingsPanelProps {
   flags: RiskFlagResult[];
 }
@@ -12,6 +16,21 @@ export function FindingsPanel({ flags }: FindingsPanelProps) {
     .sort((a, b) =>
       a.severity === b.severity ? 0 : a.severity === "critical" ? -1 : 1
     );
+
+  const secondOpinion = (
+    <p className="mt-3 text-base sm:text-sm text-paper-dim">
+      Want a second opinion? LUKSO&apos;s own incident check also reads the
+      chain directly.{" "}
+      <a
+        href={INCIDENT_CHECK_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-paper underline decoration-hairline underline-offset-4 hover:text-vital"
+      >
+        Open LUKSO incident check ↗
+      </a>
+    </p>
+  );
 
   if (triggered.length === 0) {
     return (
@@ -29,6 +48,7 @@ export function FindingsPanel({ flags }: FindingsPanelProps) {
             doesn&apos;t guarantee a profile is safe; it only covers what the
             checks look for.
           </p>
+          {secondOpinion}
         </div>
       </div>
     );
@@ -119,6 +139,7 @@ export function FindingsPanel({ flags }: FindingsPanelProps) {
           </div>
         );
       })}
+      {secondOpinion}
     </div>
   );
 }
