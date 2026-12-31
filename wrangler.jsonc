@@ -11,6 +11,13 @@
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
 	},
+	"vars": {
+  		"NEXT_PUBLIC_IPFS_GATEWAY_URL": "https://api.universalprofile.cloud/ipfs",
+  		"NEXT_PUBLIC_LUKSO_BLOCKSCOUT_API_BASE_URL": "https://explorer.execution.mainnet.lukso.network/api",
+  		"NEXT_PUBLIC_LUKSO_MAINNET_CHAIN_ID": "42",
+  		"NEXT_PUBLIC_LUKSO_MAINNET_RPC_URL": "https://rpc.mainnet.lukso.network",
+  		"NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID": "3fe4ff277bc4e9ec58e1e56e77f27cdd"
+	},
 	"services": [
 		{
 			// Self-reference service binding, the service name must match the worker name
