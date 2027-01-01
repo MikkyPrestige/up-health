@@ -1,34 +1,51 @@
 {
-	"$schema": "node_modules/wrangler/config-schema.json",
-	"main": ".open-next/worker.js",
-	"name": "up-health",
-	"compatibility_date": "2026-12-29",
-	"compatibility_flags": [
-		"nodejs_compat",
-		"global_fetch_strictly_public"
-	],
-	"assets": {
-		"directory": ".open-next/assets",
-		"binding": "ASSETS"
-	},
-	"vars": {
-  		"NEXT_PUBLIC_IPFS_GATEWAY_URL": "https://api.universalprofile.cloud/ipfs",
-  		"NEXT_PUBLIC_LUKSO_BLOCKSCOUT_API_BASE_URL": "https://explorer.execution.mainnet.lukso.network/api",
-  		"NEXT_PUBLIC_LUKSO_MAINNET_CHAIN_ID": "42",
-  		"NEXT_PUBLIC_LUKSO_MAINNET_RPC_URL": "https://rpc.mainnet.lukso.network",
-  		"NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID": "3fe4ff277bc4e9ec58e1e56e77f27cdd"
-	},
-	"services": [
-		{
-			// Self-reference service binding, the service name must match the worker name
-			// see https://opennext.js.org/cloudflare/caching
-			"binding": "WORKER_SELF_REFERENCE",
-			"service": "up-health"
-		}
-	],
-	"images": {
-		// Enable image optimization
-		// see https://opennext.js.org/cloudflare/howtos/image
-		"binding": "IMAGES"
-	}
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "up-health",
+  "compatibility_date": "2026-12-29",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "NEXT_PUBLIC_IPFS_GATEWAY_URL": "https://api.universalprofile.cloud/ipfs",
+    "NEXT_PUBLIC_LUKSO_BLOCKSCOUT_API_BASE_URL": "https://explorer.execution.mainnet.lukso.network/api",
+    "NEXT_PUBLIC_LUKSO_MAINNET_CHAIN_ID": "42",
+    "NEXT_PUBLIC_LUKSO_MAINNET_RPC_URL": "https://rpc.mainnet.lukso.network",
+    "NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID": "3fe4ff277bc4e9ec58e1e56e77f27cdd"
+  },
+  "services": [
+    {
+      // Production self-reference for OpenNext.
+      // see https://opennext.js.org/cloudflare/caching
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "up-health"
+    }
+  ],
+  "images": {
+    // Enable image optimization.
+    // see https://opennext.js.org/cloudflare/howtos/image
+    "binding": "IMAGES"
+  },
+  "previews": {
+    // Worker Previews do not inherit production vars or bindings.
+    "vars": {
+      "NEXT_PUBLIC_IPFS_GATEWAY_URL": "https://api.universalprofile.cloud/ipfs",
+      "NEXT_PUBLIC_LUKSO_BLOCKSCOUT_API_BASE_URL": "https://explorer.execution.mainnet.lukso.network/api",
+      "NEXT_PUBLIC_LUKSO_MAINNET_CHAIN_ID": "42",
+      "NEXT_PUBLIC_LUKSO_MAINNET_RPC_URL": "https://rpc.mainnet.lukso.network",
+      "NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID": "3fe4ff277bc4e9ec58e1e56e77f27cdd"
+    },
+    "images": {
+      "binding": "IMAGES"
+    },
+    // This app's diagnostic UI runs client-side. Do not point Preview's
+    // self-reference at production: Preview service bindings target deployed
+    // Workers, not the current branch's Preview.
+    "services": []
+  }
 }
