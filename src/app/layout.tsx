@@ -11,7 +11,7 @@ import { NetworkFooter } from "@/components/NetworkFooter";
 import { Web3Providers } from "@/components/Web3Providers";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://up-health.vercel.app"),
+  metadataBase: new URL("https://up-health.zero-prestige.workers.dev"),
   title: "UP Health",
   description:
     "A read-only diagnostic tool for LUKSO Universal Profile security & configuration.",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     title: "UP Health",
     description:
       "See which keys, devices and apps can act on your Universal Profile, what each is allowed to do, and what needs your attention.",
-    url: "https://up-health.vercel.app",
+    url: "https://up-health.zero-prestige.workers.dev",
     siteName: "UP Health",
     type: "website",
   },
