@@ -6,8 +6,8 @@ UP Health is a read-only diagnostic tool for [LUKSO](https://lukso.network) Univ
 
 It doesn't manage, edit, or fix anything — it diagnoses. For remediation, it links out to the existing [LSP6 permission manager](https://permissioncontrol.app) already available in the LUKSO ecosystem, and to [UP Authorize](https://authorize.universalprofile.cloud/authorize) for removing controllers tied to LUKSO's November 2026 recovery incident.
 
-🔗 **Live:** [up-health.vercel.app](https://up-health.vercel.app)
-🧩 Also works as a **Mini-App** on [Universal Everything Grid](https://universaleverything.io) — just add `up-health.vercel.app` to your Grid.
+🔗 **Live:** [up-health.zero-prestige.workers.dev](https://up-health.zero-prestige.workers.dev)
+🧩 Also works as a **Mini-App** on [Universal Everything Grid](https://universaleverything.io) — add `https://up-health.zero-prestige.workers.dev` to your Grid.
 
 ---
 
@@ -48,21 +48,22 @@ It's the diagnose step. Fixing things stays with the tools built for it.
 ## Tech stack
 
 - [Next.js](https://nextjs.org) (App Router) + TypeScript + Tailwind v4
+- [Cloudflare Workers](https://workers.cloudflare.com/) for production hosting, with [OpenNext](https://opennext.js.org/cloudflare) adapting Next.js for the Workers runtime
 - [viem](https://viem.sh) for on-chain reads, [@erc725/erc725.js](https://github.com/lukso-network/tools-erc725js) for LSP6/LSP3 decoding with LUKSO's official schemas
 - [wagmi](https://wagmi.sh) + [RainbowKit](https://www.rainbowkit.com) for standalone wallet connection (including WalletConnect, for UP Mobile)
 - [@lukso/up-provider](https://www.npmjs.com/package/@lukso/up-provider) for Grid-embedded Mini-App context and one-click connection
 - [Vitest](https://vitest.dev) for testing
-- Frontend-only, no database, no backend — every result is read live from the chain at lookup time
+- No database or separate application backend — every diagnostic result is read live from the chain at lookup time
 
 ## Getting started
 
 ```bash
 git clone https://github.com/MikkyPrestige/up-health.git
 cd up-health
-npm install
+npx --yes npm@11.19.1 ci
 ```
 
-Copy `.env.example` to `.env.local` and fill in the required values (a LUKSO Mainnet RPC endpoint and a WalletConnect Project ID).
+Copy `.env.example` to `.env.local` and adjust the values for your local setup. The app has defaults for the LUKSO RPC, chain ID, Blockscout API and IPFS gateway. A real Reown/WalletConnect Project ID is needed for WalletConnect and UP Mobile; the injected desktop-wallet path still works without one.
 
 ```bash
 npm run dev
@@ -77,14 +78,30 @@ npm test          # run once
 npm run test:watch
 ```
 
-Tests cover pure functions — risk flag logic, permission decoding/categorization, identity matching, summary generation. Functions that depend on live chain data are verified with standalone scripts (`verify-*.mjs` in the repo root) run manually against real profiles, rather than mocked.
+Vitest covers pure logic including risk-flag evaluation, permission decoding and categorization, identity matching, and summary generation. The unit-test suite does not replace checking live-chain behavior against real profiles.
 
-### Building
+### Build and preview
 
 ```bash
-npm run build
+npm run build     # Next.js production build
 npm run lint
+npm run preview   # OpenNext Cloudflare build + local Worker preview
 ```
+
+`npm run preview` validates the Cloudflare-specific OpenNext output, not just the standard Next.js build.
+
+### Deploying to Cloudflare
+
+Production is hosted on Cloudflare Workers. The Worker is named `up-health`; its deployment settings and runtime bindings are defined in `wrangler.jsonc`, while the OpenNext adapter is configured in `open-next.config.ts`.
+
+For a manual deployment, authenticate Wrangler with your Cloudflare account and run:
+
+```bash
+npx wrangler login
+npm run deploy
+```
+
+`npm run deploy` builds the OpenNext Worker and deploys it. Keep the public environment values used by the app aligned between your local `.env.local` setup and the Cloudflare build/Worker configuration. Variables prefixed with `NEXT_PUBLIC_` are public and must not contain secrets.
 
 ## Scope
 
